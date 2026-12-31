@@ -1,0 +1,792 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هدية الكريسماس ورأس السنة 2027 لمارينا 🎅♥️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        xmasDeep: '#8b0000',
+                        xmasRed: '#c41e3a',
+                        xmasBright: '#ff2a55',
+                        xmasGold: '#ffd700',
+                        snowWhite: '#fff8f8',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =========================================================
+           BASE & CHRISTMAS FESTIVE THEME
+        ========================================================= */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: radial-gradient(circle at top center, #ff2a55 0%, #c41e3a 42%, #8b0000 100%);
+            background-attachment: fixed;
+            color: #8b0000;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Canvas for falling snowflakes */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Candy cane striped border accent */
+        .candy-border {
+            background: repeating-linear-gradient(
+                -45deg,
+                #c41e3a,
+                #c41e3a 10px,
+                #ffffff 10px,
+                #ffffff 20px
+            );
+        }
+
+        /* Snowy white glassmorphic card */
+        .snow-card {
+            background: rgba(255, 250, 250, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 215, 0, 0.65);
+            box-shadow: 0 20px 45px rgba(80, 0, 15, 0.35), 0 0 0 4px rgba(255, 255, 255, 0.28);
+        }
+
+        /* Santa gentle bobbing animation */
+        @keyframes santaBob {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+        }
+        .santa-bob {
+            display: inline-block;
+            animation: santaBob 2.6s ease-in-out infinite;
+        }
+
+        /* Gold pulse glow on primary buttons */
+        @keyframes goldPulse {
+            0%, 100% { box-shadow: 0 8px 25px rgba(196, 30, 58, 0.45), 0 0 0 0 rgba(255, 215, 0, 0.65); }
+            50% { box-shadow: 0 12px 32px rgba(196, 30, 58, 0.6), 0 0 0 9px rgba(255, 215, 0, 0); }
+        }
+        .btn-glow {
+            animation: goldPulse 2.4s infinite;
+        }
+
+        /* Floating hearts & confetti particles */
+        .float-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 120;
+            font-size: 22px;
+            animation: floatUpPop 1.4s ease-out forwards;
+        }
+        @keyframes floatUpPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.4) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        /* Shake animation for wrong password */
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake {
+            animation: shakeError 0.45s ease-in-out;
+        }
+
+        /* Pop-in card reveal animation */
+        @keyframes popInCard {
+            0% { opacity: 0; transform: scale(0.9) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .pop-in {
+            animation: popInCard 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Smooth transition for login screen */
+        #login-screen {
+            transition: opacity 0.75s ease, transform 0.75s ease, visibility 0.75s ease;
+        }
+        #login-screen.hidden-screen {
+            opacity: 0;
+            transform: scale(1.05);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Golden glowing frame for image */
+        .golden-frame {
+            background: linear-gradient(135deg, #ffd700 0%, #fff4a3 35%, #d4af37 65%, #ffd700 100%);
+            box-shadow: 0 0 28px rgba(255, 215, 0, 0.55), 0 12px 32px rgba(90, 0, 15, 0.4);
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Falling Snowflakes Background Canvas -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Background Audio (song.mp3) -->
+    <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+
+    <!-- Floating Play / Pause Music Button -->
+    <button
+        id="music-toggle-btn"
+        type="button"
+        onclick="toggleMusic()"
+        title="تشغيل / إيقاف الأغنية"
+        class="hidden fixed top-4 left-4 z-40 items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-l from-xmasDeep to-xmasRed text-white border-2 border-xmasGold shadow-xl hover:scale-105 active:scale-95 transition cursor-pointer"
+    >
+        <span id="music-icon" class="text-lg">🎵</span>
+        <span id="music-label" class="text-xs font-extrabold hidden sm:inline">إيقاف الأغنية</span>
+    </button>
+
+    <!-- =========================================================
+         1. LOGIN SCREEN (شاشة الدخول)
+    ========================================================= -->
+    <section id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-b from-[#8b0000]/95 via-[#c41e3a]/95 to-[#ff2a55]/95">
+        <div class="snow-card rounded-3xl w-full max-w-md overflow-hidden relative">
+            <div class="candy-border h-3 w-full"></div>
+
+            <!-- Corner festive decorations -->
+            <span class="absolute top-5 right-4 text-2xl select-none">🎄</span>
+            <span class="absolute top-5 left-4 text-2xl select-none">✨</span>
+
+            <div class="p-6 sm:p-8 text-center">
+                <!-- Santa Claus motif -->
+                <div class="mb-4">
+                    <span class="text-7xl santa-bob drop-shadow-md">🎅</span>
+                </div>
+
+                <!-- Exact prompt text above input -->
+                <p class="text-xmasDeep font-extrabold text-base sm:text-lg leading-relaxed mb-5 px-1">
+                    الباسوورد تاريخ اول مقابلة لينا ينور عيني و روح قلبب انتي ♥️♥️🥰🌚🫂
+                </p>
+
+                <!-- Password Form -->
+                <form id="login-form" class="space-y-4" onsubmit="checkPassword(event)">
+                    <div>
+                        <input
+                            id="password-input"
+                            type="text"
+                            dir="ltr"
+                            inputmode="text"
+                            autocomplete="off"
+                            placeholder="28/5/2026"
+                            class="w-full text-center text-xl font-bold tracking-wider py-3.5 px-4 rounded-2xl border-2 border-xmasRed/35 bg-white text-xmasDeep placeholder:text-gray-400 focus:outline-none focus:border-xmasGold focus:ring-4 focus:ring-xmasGold/30 transition"
+                        />
+                    </div>
+
+                    <!-- Cute error message -->
+                    <div id="login-error" class="hidden bg-red-100 border border-red-300 text-xmasRed font-bold text-sm py-2.5 px-4 rounded-xl">
+                        ركزي يا روحي 😉 ده مش تاريخ أول مقابلة بينا ♥️
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn-glow w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-xmasDeep via-xmasRed to-xmasBright text-white font-extrabold text-lg border-2 border-xmasGold/80 hover:scale-[1.02] active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                        <span>ادخلي يا روحي 🎁</span>
+                    </button>
+                </form>
+
+                <div class="mt-5 flex items-center justify-center gap-3 text-xl opacity-85">
+                    <span>🎄</span>
+                    <span>❄️</span>
+                    <span>🎅</span>
+                    <span>❄️</span>
+                    <span>🎄</span>
+                </div>
+            </div>
+
+            <div class="candy-border h-2.5 w-full"></div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         2. MAIN PAGE CONTENT (الصفحة الرئيسية)
+    ========================================================= -->
+    <main id="main-page" class="relative z-10 max-w-2xl mx-auto px-4 py-8 sm:py-12 space-y-7 hidden">
+
+        <!-- Header Section -->
+        <header class="snow-card rounded-3xl overflow-hidden text-center relative">
+            <div class="candy-border h-3 w-full"></div>
+            <div class="p-6 sm:p-8">
+                <div class="flex items-center justify-center gap-3 text-4xl sm:text-5xl mb-3">
+                    <span>🎄</span>
+                    <span class="santa-bob">🎅</span>
+                    <span>🎁</span>
+                </div>
+                <div class="inline-block px-4 py-1 rounded-full bg-xmasRed text-white text-xs sm:text-sm font-bold mb-3 shadow">
+                    كريسماس سعيد & سنة جديدة 2027 ✨
+                </div>
+                <h1 dir="ltr" class="text-2xl sm:text-4xl font-black text-xmasDeep leading-snug mb-3">
+                    Happy New Year Ya Mozty ♥️♥️♥️🥰🌚🫂
+                </h1>
+                <p class="text-sm sm:text-base font-bold text-xmasRed/90 leading-relaxed">
+                    حبيبت اعملك حاجة بسيطة ينور عنيا كدة نبدء السنة سوا بيها كدة ♥️♥️♥️😂🫂 و يارب تعجبك روحي ♥️♥️🌚🫂
+                </p>
+            </div>
+        </header>
+
+        <!-- Framed Romantic Image (1.jpg with fallback to 1.png) -->
+        <section class="snow-card rounded-3xl p-4 sm:p-6 text-center relative overflow-hidden">
+            <div class="relative mx-auto max-w-md rounded-2xl p-2 golden-frame">
+                <span class="absolute -top-2.5 -right-2.5 text-2xl drop-shadow">✨</span>
+                <span class="absolute -top-2.5 -left-2.5 text-2xl drop-shadow">🎄</span>
+                <span class="absolute -bottom-2.5 -right-2.5 text-2xl drop-shadow">♥️</span>
+                <span class="absolute -bottom-2.5 -left-2.5 text-2xl drop-shadow">🎅</span>
+
+                <div class="rounded-xl overflow-hidden bg-xmasDeep border border-white/70">
+                    <img
+                        src="1.jpg"
+                        alt="Peter & Marina 2027"
+                        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='1.png';}"
+                        class="w-full h-auto object-cover block"
+                    />
+                </div>
+            </div>
+            <p class="mt-3 text-sm sm:text-base font-extrabold text-xmasDeep">
+                Peter ♥️ Marina • 2027 🎄✨
+            </p>
+        </section>
+
+        <!-- Countdown 1: Countdown to New Year 2027 -->
+        <section class="snow-card rounded-3xl p-6 sm:p-7 text-center relative overflow-hidden">
+            <span class="absolute top-3 right-3 text-xl">🔔</span>
+            <span class="absolute top-3 left-3 text-xl">❄️</span>
+
+            <h2 id="ny-title" class="text-xl sm:text-2xl font-extrabold text-xmasDeep mb-1">
+                باقي علي سنة ٢٠٢٧
+            </h2>
+            <p class="text-xs sm:text-sm text-xmasRed/80 font-semibold mb-5">
+                ومستنين أول لحظة في السنة الجديدة سوا 🎄✨
+            </p>
+
+            <div id="ny-grid" class="grid grid-cols-4 gap-2 sm:gap-4">
+                <div class="bg-gradient-to-b from-xmasRed to-xmasDeep text-white rounded-2xl p-3 sm:p-4 border border-xmasGold/70 shadow-md">
+                    <div id="ny-days" class="text-2xl sm:text-4xl font-black text-xmasGold">00</div>
+                    <div class="text-xs sm:text-sm font-bold mt-1">يوم</div>
+                </div>
+                <div class="bg-gradient-to-b from-xmasRed to-xmasDeep text-white rounded-2xl p-3 sm:p-4 border border-xmasGold/70 shadow-md">
+                    <div id="ny-hours" class="text-2xl sm:text-4xl font-black text-xmasGold">00</div>
+                    <div class="text-xs sm:text-sm font-bold mt-1">ساعة</div>
+                </div>
+                <div class="bg-gradient-to-b from-xmasRed to-xmasDeep text-white rounded-2xl p-3 sm:p-4 border border-xmasGold/70 shadow-md">
+                    <div id="ny-minutes" class="text-2xl sm:text-4xl font-black text-xmasGold">00</div>
+                    <div class="text-xs sm:text-sm font-bold mt-1">دقيقة</div>
+                </div>
+                <div class="bg-gradient-to-b from-xmasRed to-xmasDeep text-white rounded-2xl p-3 sm:p-4 border border-xmasGold/70 shadow-md">
+                    <div id="ny-seconds" class="text-2xl sm:text-4xl font-black text-xmasGold">00</div>
+                    <div class="text-xs sm:text-sm font-bold mt-1">ثانية</div>
+                </div>
+            </div>
+
+            <div id="ny-arrived" class="hidden py-4 px-3 rounded-2xl bg-xmasRed/10 border-2 border-xmasGold text-xmasDeep font-black text-xl sm:text-2xl">
+                كل سنة وإحنا سوا في ٢٠٢٧ ♥️🎉
+            </div>
+        </section>
+
+        <!-- Countdown 2: Relationship Timer (Counting UP from May 15, 2026) -->
+        <section class="snow-card rounded-3xl p-6 sm:p-7 text-center relative overflow-hidden">
+            <span class="absolute top-3 right-3 text-xl">🎅</span>
+            <span class="absolute top-3 left-3 text-xl">🎁</span>
+
+            <h2 class="text-lg sm:text-2xl font-extrabold text-xmasDeep leading-relaxed mb-2 px-2">
+                مع بعض و حبنا بيكبر ينور عيني بقالنا ♥️♥️♥️🌚🫂🥰
+            </h2>
+            <p class="text-xs sm:text-sm text-xmasRed/80 font-bold mb-5">
+                من يوم 15/5/2026 🗓️✨
+            </p>
+
+            <div class="grid grid-cols-4 gap-2 sm:gap-4">
+                <div class="bg-white rounded-2xl p-3 sm:p-4 border-2 border-xmasRed/30 shadow-inner">
+                    <div id="love-days" class="text-2xl sm:text-4xl font-black text-xmasRed">0</div>
+                    <div class="text-xs sm:text-sm font-bold text-xmasDeep mt-1">يوم</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 sm:p-4 border-2 border-xmasRed/30 shadow-inner">
+                    <div id="love-hours" class="text-2xl sm:text-4xl font-black text-xmasRed">00</div>
+                    <div class="text-xs sm:text-sm font-bold text-xmasDeep mt-1">ساعة</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 sm:p-4 border-2 border-xmasRed/30 shadow-inner">
+                    <div id="love-minutes" class="text-2xl sm:text-4xl font-black text-xmasRed">00</div>
+                    <div class="text-xs sm:text-sm font-bold text-xmasDeep mt-1">دقيقة</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 sm:p-4 border-2 border-xmasRed/30 shadow-inner">
+                    <div id="love-seconds" class="text-2xl sm:text-4xl font-black text-xmasBright">00</div>
+                    <div class="text-xs sm:text-sm font-bold text-xmasDeep mt-1">ثانية</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Button 1 Section: "كلمة من القلب" -->
+        <section class="snow-card rounded-3xl p-6 sm:p-7 text-center">
+            <div class="text-4xl mb-2">💌🎅</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-xmasDeep mb-4">
+                دوسي هنا يروح قلبي ♥️♥️🥰🌚🫂
+            </h2>
+
+            <button
+                id="heart-msg-btn"
+                type="button"
+                onclick="toggleHeartMessage(event)"
+                class="btn-glow px-8 py-4 rounded-2xl bg-gradient-to-l from-xmasDeep via-xmasRed to-xmasBright text-white font-extrabold text-lg sm:text-xl border-2 border-xmasGold hover:scale-105 active:scale-95 transition cursor-pointer"
+            >
+                كلمة من القلب
+            </button>
+
+            <!-- Hidden Romantic Card -->
+            <div id="heart-msg-card" class="hidden mt-6 text-right">
+                <div class="relative bg-gradient-to-b from-snowWhite to-white rounded-3xl p-5 sm:p-7 border-2 border-xmasGold shadow-xl pop-in">
+                    <div class="flex items-center justify-between mb-3 border-b border-xmasRed/15 pb-2">
+                        <span class="font-extrabold text-xmasRed text-sm sm:text-base">من بيتر لروحه مارينا ♥️</span>
+                        <span class="text-2xl">🎅🎄</span>
+                    </div>
+
+                    <p class="text-xmasDeep font-bold text-base sm:text-lg leading-loose whitespace-pre-line">2026 دي يروح قلبي كانت اغلي سنة في حياتي حرفيا يروح قلبي كدة ♥️🥹 مش علشان اي حاجة غير اني اتعرفت عليكي فيها ينور عيني ♥️♥️♥️🥹🫂 السنة اللي جابتلي حب عمري ♥️♥️🥰🫂 السنة اللي لقيت فيها حياتي و روحي اللي كانت نقصاني من زمان ♥️♥️♥️🥹🫂 انتي جيتي خلتيني عايش يروحي كدة و عارف استمتع بالحياة حرفيا انتي روحي و نفسي اللي عايش بيه حرفيا يروح قلبي ♥️♥️♥️🥰🥹🫂 ربنا يديمك اكبر نعمة في حياتي كلها ينور عنيا ♥️♥️♥️🌚🫂 و كل سنة سوا ينور عيني و نفضل نبدء كل سنة و احنا بنحب بعض كل سنة اكتر من اللي قبلها يروحي ♥️♥️♥️🥰🫂
+بحبك اووووووووي يروح قلبي ♥️♥️♥️♥️🌚🥰🫂</p>
+
+                    <div class="mt-5 text-center">
+                        <button
+                            type="button"
+                            onclick="toggleHeartMessage(event)"
+                            class="text-xs sm:text-sm font-bold text-xmasRed/80 hover:text-xmasRed bg-xmasRed/10 hover:bg-xmasRed/20 px-4 py-2 rounded-full transition cursor-pointer"
+                        >
+                            إخفاء الرسالة ✖️
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Button 2 Section: "حاجات كان نفسي نعملها سوا انهاردة" -->
+        <section class="snow-card rounded-3xl p-6 sm:p-7 text-center">
+            <div class="text-4xl mb-2">🎁🎄</div>
+            <p class="text-sm sm:text-base text-xmasRed/85 font-bold mb-4">
+                دوسي كل مرة عشان تشوفي حاجة جديدة ✨
+            </p>
+
+            <button
+                id="wish-btn"
+                type="button"
+                onclick="showNextWish(event)"
+                class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gradient-to-r from-[#ffd700] via-[#ffea70] to-[#ffd700] text-xmasDeep font-extrabold text-base sm:text-lg border-2 border-xmasRed shadow-lg hover:scale-[1.03] active:scale-95 transition cursor-pointer"
+            >
+                حاجات كان نفسي نعملها سوا انهاردة يروحي ♥️🥹
+            </button>
+
+            <div id="wish-display" class="hidden mt-6">
+                <div class="bg-white rounded-3xl p-6 border-2 border-xmasRed/35 shadow-md relative pop-in">
+                    <span id="wish-badge" class="inline-block px-3.5 py-1 rounded-full bg-xmasRed text-white text-xs font-extrabold mb-3">
+                        1 / 3
+                    </span>
+                    <p id="wish-text" class="text-xmasDeep font-extrabold text-lg sm:text-xl leading-relaxed">
+                        ١ - كان نفسي نتقابل يروحي انهاردة و اشوفك ♥️🥹
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- New Section: 10 Wishes List for 2027 -->
+        <section class="snow-card rounded-3xl overflow-hidden relative">
+            <div class="candy-border h-2.5 w-full"></div>
+            <div class="p-6 sm:p-8">
+                <div class="text-center mb-6">
+                    <div class="flex items-center justify-center gap-2 text-3xl mb-2">
+                        <span>✨</span>
+                        <span class="santa-bob">🎅</span>
+                        <span>📜</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-xmasDeep leading-relaxed">
+                        قايمة امنياتي للسنة الجديدة يعمري و هنحققهم سوا كدة كدة ♥️🥹🫂
+                    </h2>
+                </div>
+
+                <ul class="space-y-3 text-right">
+                    <li class="flex items-start gap-3 bg-white/90 rounded-2xl p-3.5 sm:p-4 border-2 border-xmasGold/60 shadow-sm hover:border-xmasRed/50 transition">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-xmasRed to-xmasDeep text-xmasGold font-black flex items-center justify-center text-sm border border-xmasGold">1</span>
+                        <span class="text-xmasDeep font-bold text-sm sm:text-base leading-relaxed pt-0.5">نتجوز يروحي طبعا ♥️🥰🌚</span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white/90 rounded-2xl p-3.5 sm:p-4 border-2 border-xmasGold/60 shadow-sm hover:border-xmasRed/50 transition">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-xmasRed to-xmasDeep text-xmasGold font-black flex items-center justify-center text-sm border border-xmasGold">2</span>
+                        <span class="text-xmasDeep font-bold text-sm sm:text-base leading-relaxed pt-0.5">نجيب نونو قمور كدة شبهك يروح قلبي ♥️♥️🥹🫂</span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white/90 rounded-2xl p-3.5 sm:p-4 border-2 border-xmasGold/60 shadow-sm hover:border-xmasRed/50 transition">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-xmasRed to-xmasDeep text-xmasGold font-black flex items-center justify-center text-sm border border-xmasGold">3</span>
+                        <span class="text-xmasDeep font-bold text-sm sm:text-base leading-relaxed pt-0.5">نفضل سوا العمر كلو ينور عنيا ♥️♥️♥️🌚🫂</span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white/90 rounded-2xl p-3.5 sm:p-4 border-2 border-xmasGold/60 shadow-sm hover:border-xmasRed/50 transition">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-xmasRed to-xmasDeep text-xmasGold font-black flex items-center justify-center text-sm border border-xmasGold">4</span>
+                        <span class="text-xmasDeep font-bold text-sm sm:text-base leading-relaxed pt-0.5">نخرج سوا يروحي كدة و نتفسح كدة يموزتي شوية كتير موووت كدة سوا ينور عيني ♥️♥️♥️🥰🌚🫂</span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white/90 rounded-2xl p-3.5 sm:p-4 border-2 border-xmasGold/60 shadow-sm hover:border-xmasRed/50 transition">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-xmasRed to-xmasDeep text-xmasGold font-black flex items-center justify-center text-sm border border-xmasGold">5</span>
+                        <span class="text-xmasDeep font-bold text-sm sm:text-base leading-relaxed pt-0.5">ناكل سوا ينور عيني في مرة كدة همووت عليها دي كدة بامانة ♥️♥️🥹🫂</span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white/90 rounded-2xl p-3.5 sm:p-4 border-2 border-xmasGold/60 shadow-sm hover:border-xmasRed/50 transition">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-xmasRed to-xmasDeep text-xmasGold font-black flex items-center justify-center text-sm border border-xmasGold">6</span>
+                        <span class="text-xmasDeep font-bold text-sm sm:text-base leading-relaxed pt-0.5">اعملك عيد ميلاد تحفة ينور عنيا كدة ♥️♥️♥️🥹🫂</span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white/90 rounded-2xl p-3.5 sm:p-4 border-2 border-xmasGold/60 shadow-sm hover:border-xmasRed/50 transition">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-xmasRed to-xmasDeep text-xmasGold font-black flex items-center justify-center text-sm border border-xmasGold">7</span>
+                        <span class="text-xmasDeep font-bold text-sm sm:text-base leading-relaxed pt-0.5">اعلمك السواقة يموزتي كدة ♥️♥️😂😂😂🫂</span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white/90 rounded-2xl p-3.5 sm:p-4 border-2 border-xmasGold/60 shadow-sm hover:border-xmasRed/50 transition">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-xmasRed to-xmasDeep text-xmasGold font-black flex items-center justify-center text-sm border border-xmasGold">8</span>
+                        <span class="text-xmasDeep font-bold text-sm sm:text-base leading-relaxed pt-0.5">تطلبي مني حاجة يموزتي كدة بقي نفسي والله 😂😂😂♥️</span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white/90 rounded-2xl p-3.5 sm:p-4 border-2 border-xmasGold/60 shadow-sm hover:border-xmasRed/50 transition">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-xmasRed to-xmasDeep text-xmasGold font-black flex items-center justify-center text-sm border border-xmasGold">9</span>
+                        <span class="text-xmasDeep font-bold text-sm sm:text-base leading-relaxed pt-0.5">نروح الدير سوا يعمري ♥️♥️🥹🫂</span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white/90 rounded-2xl p-3.5 sm:p-4 border-2 border-xmasGold/60 shadow-sm hover:border-xmasRed/50 transition">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-xmasRed to-xmasDeep text-xmasGold font-black flex items-center justify-center text-sm border border-xmasGold">10</span>
+                        <span class="text-xmasDeep font-bold text-sm sm:text-base leading-relaxed pt-0.5">نتصور سوا يموزتي امنيتي حياتي دي والله دلوقتي كدة هموت علي صورة لينا سوا 😂😂😂😂♥️</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="rounded-3xl overflow-hidden shadow-2xl border-2 border-xmasGold">
+            <div class="candy-border h-2.5 w-full"></div>
+            <div class="bg-gradient-to-b from-xmasDeep to-[#5d080c] text-white p-6 sm:p-8 text-center space-y-3">
+                <div class="flex items-center justify-center gap-3 text-3xl">
+                    <span>🎄</span>
+                    <span class="santa-bob">🎅</span>
+                    <span>🎁</span>
+                </div>
+                <p class="font-extrabold text-lg sm:text-2xl leading-relaxed text-snowWhite">
+                    بحبك و بمووووووووووت فيكي يا اغلي من عمري يا حب عمري و كل حياتي انتي ينور عنيا ♥️♥️♥️♥️🥰🌚🫂
+                </p>
+                <p class="text-xs text-xmasGold/90 font-semibold pt-2">
+                    بيتر ♥️ مارينا • كريسماس ورأس السنة 2027 🎄✨
+                </p>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        /* =========================================================
+           1. FALLING SNOWFLAKES CANVAS ANIMATION
+        ========================================================= */
+        const snowCanvas = document.getElementById('snow-canvas');
+        const snowCtx = snowCanvas.getContext('2d');
+        let snowflakes = [];
+
+        function resizeSnowCanvas() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+        }
+
+        function createSnowflakes() {
+            const count = window.innerWidth < 600 ? 55 : 95;
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * snowCanvas.width,
+                    y: Math.random() * snowCanvas.height,
+                    radius: Math.random() * 3.2 + 1.2,
+                    speedY: Math.random() * 1.3 + 0.5,
+                    speedX: (Math.random() - 0.5) * 0.7,
+                    opacity: Math.random() * 0.6 + 0.3
+                });
+            }
+        }
+
+        function animateSnow() {
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            for (let i = 0; i < snowflakes.length; i++) {
+                const f = snowflakes[i];
+                f.y += f.speedY;
+                f.x += f.speedX;
+
+                if (f.y > snowCanvas.height + 5) {
+                    f.y = -5;
+                    f.x = Math.random() * snowCanvas.width;
+                }
+                if (f.x > snowCanvas.width + 5) {
+                    f.x = -5;
+                } else if (f.x < -5) {
+                    f.x = snowCanvas.width + 5;
+                }
+
+                snowCtx.beginPath();
+                snowCtx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                snowCtx.fill();
+            }
+            requestAnimationFrame(animateSnow);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeSnowCanvas();
+            createSnowflakes();
+        });
+
+        /* =========================================================
+           2. FLOATING HEARTS / CONFETTI BURST
+        ========================================================= */
+        function burstParticles(x, y, symbols = ['♥️', '🎅', '🎄', '✨', '🥰', '🫂'], count = 20) {
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'float-particle';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                el.style.setProperty('--dx', `${(Math.random() - 0.5) * 240}px`);
+                el.style.setProperty('--dy', `${-Math.random() * 190 - 40}px`);
+                el.style.setProperty('--rot', `${(Math.random() - 0.5) * 60}deg`);
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1450);
+            }
+        }
+
+        /* =========================================================
+           3. LOGIN PASSWORD VALIDATION (28/5/2026)
+        ========================================================= */
+        function normalizeDigits(str) {
+            const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+            return str.replace(/[٠-٩]/g, d => arabicDigits.indexOf(d));
+        }
+
+        function checkPassword(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('password-input');
+            const errorEl = document.getElementById('login-error');
+
+            // Convert Arabic digits to English, replace backslashes/spaces with slashes
+            let val = normalizeDigits(inputEl.value.trim());
+            val = val.replace(/[\\/\s\-]+/g, '/');
+
+            // Accept 28/5/2026 or 28/05/2026
+            const isValid = /^28\/0?5\/2026$/.test(val);
+
+            if (isValid) {
+                errorEl.classList.add('hidden');
+                burstParticles(window.innerWidth / 2, window.innerHeight / 2, ['♥️', '🎅', '🎄', '🎁', '✨', '🥰'], 32);
+
+                // Smoothly hide login and show main page
+                document.getElementById('login-screen').classList.add('hidden-screen');
+                document.getElementById('main-page').classList.remove('hidden');
+
+                // Show floating music toggle button & safely play audio
+                const musicBtn = document.getElementById('music-toggle-btn');
+                musicBtn.classList.remove('hidden');
+                musicBtn.classList.add('flex');
+                startMusic();
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                errorEl.classList.remove('hidden');
+                errorEl.classList.remove('shake');
+                void errorEl.offsetWidth;
+                errorEl.classList.add('shake');
+                inputEl.focus();
+            }
+        }
+
+        /* =========================================================
+           4. BACKGROUND AUDIO CONTROLS (song.mp3)
+        ========================================================= */
+        let isMusicPlaying = false;
+
+        function startMusic() {
+            const audio = document.getElementById('bgMusic');
+            if (!audio) return;
+            try {
+                const playPromise = audio.play();
+                if (playPromise && typeof playPromise.then === 'function') {
+                    playPromise.then(() => {
+                        isMusicPlaying = true;
+                        updateMusicUI();
+                    }).catch(() => {
+                        isMusicPlaying = false;
+                        updateMusicUI();
+                    });
+                }
+            } catch (err) {
+                isMusicPlaying = false;
+                updateMusicUI();
+            }
+        }
+
+        function toggleMusic() {
+            const audio = document.getElementById('bgMusic');
+            if (!audio) return;
+            try {
+                if (isMusicPlaying) {
+                    audio.pause();
+                    isMusicPlaying = false;
+                    updateMusicUI();
+                } else {
+                    const playPromise = audio.play();
+                    if (playPromise && typeof playPromise.then === 'function') {
+                        playPromise.then(() => {
+                            isMusicPlaying = true;
+                            updateMusicUI();
+                        }).catch(() => {
+                            isMusicPlaying = false;
+                            updateMusicUI();
+                        });
+                    }
+                }
+            } catch (err) {
+                isMusicPlaying = false;
+                updateMusicUI();
+            }
+        }
+
+        function updateMusicUI() {
+            const icon = document.getElementById('music-icon');
+            const label = document.getElementById('music-label');
+            if (!icon || !label) return;
+            if (isMusicPlaying) {
+                icon.textContent = '🎵';
+                label.textContent = 'إيقاف الأغنية';
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'تشغيل الأغنية';
+            }
+        }
+
+        /* =========================================================
+           5. LIVE COUNTDOWN TIMERS
+              - Countdown 1: Down to January 1, 2027 00:00:00
+              - Countdown 2: Up from May 15, 2026 00:00:00
+        ========================================================= */
+        const newYear2027 = new Date('2027-01-01T00:00:00').getTime();
+        const loveStart = new Date('2026-05-15T00:00:00').getTime();
+
+        function updateTimers() {
+            const now = Date.now();
+
+            // --- Countdown 1: to New Year 2027 ---
+            const diffNY = newYear2027 - now;
+            const nyGrid = document.getElementById('ny-grid');
+            const nyArrived = document.getElementById('ny-arrived');
+
+            if (diffNY <= 0) {
+                if (nyGrid) nyGrid.classList.add('hidden');
+                if (nyArrived) nyArrived.classList.remove('hidden');
+            } else {
+                const days = Math.floor(diffNY / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diffNY % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diffNY % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diffNY % (1000 * 60)) / 1000);
+
+                document.getElementById('ny-days').textContent = String(days).padStart(2, '0');
+                document.getElementById('ny-hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('ny-minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('ny-seconds').textContent = String(seconds).padStart(2, '0');
+            }
+
+            // --- Countdown 2: Relationship Timer (UP from May 15, 2026) ---
+            const diffLove = Math.max(0, now - loveStart);
+            const lDays = Math.floor(diffLove / (1000 * 60 * 60 * 24));
+            const lHours = Math.floor((diffLove % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const lMinutes = Math.floor((diffLove % (1000 * 60 * 60)) / (1000 * 60));
+            const lSeconds = Math.floor((diffLove % (1000 * 60)) / 1000);
+
+            document.getElementById('love-days').textContent = String(lDays);
+            document.getElementById('love-hours').textContent = String(lHours).padStart(2, '0');
+            document.getElementById('love-minutes').textContent = String(lMinutes).padStart(2, '0');
+            document.getElementById('love-seconds').textContent = String(lSeconds).padStart(2, '0');
+        }
+
+        /* =========================================================
+           6. BUTTON 1: "كلمة من القلب" TOGGLE
+        ========================================================= */
+        function toggleHeartMessage(event) {
+            const card = document.getElementById('heart-msg-card');
+            if (!card) return;
+            const isHidden = card.classList.contains('hidden');
+            if (isHidden) {
+                card.classList.remove('hidden');
+                if (event) {
+                    burstParticles(event.clientX || window.innerWidth / 2, event.clientY || window.innerHeight / 2, ['♥️', '🥹', '🫂', '🥰', '✨'], 22);
+                }
+            } else {
+                card.classList.add('hidden');
+            }
+        }
+
+        /* =========================================================
+           7. BUTTON 2: CYCLING 3 EXACT WISHES
+        ========================================================= */
+        const wishesList = [
+            "١ - كان نفسي نتقابل يروحي انهاردة و اشوفك ♥️🥹",
+            "٢ - كان نفسي ناكل سوا انهاردة ينور عنيا كدة ♥️🥹",
+            "٣ - كان نفسي نتفسح سوا يروح قلبي كدة و ناكل ايس كريم و نتمشي كدة ♥️😂🫂"
+        ];
+        let wishIndex = -1;
+
+        function showNextWish(event) {
+            wishIndex = (wishIndex + 1) % wishesList.length;
+            const display = document.getElementById('wish-display');
+            const badge = document.getElementById('wish-badge');
+            const text = document.getElementById('wish-text');
+
+            display.classList.remove('hidden');
+            const inner = display.firstElementChild;
+            inner.classList.remove('pop-in');
+            void inner.offsetWidth;
+            inner.classList.add('pop-in');
+
+            badge.textContent = `${wishIndex + 1} / 3`;
+            text.textContent = wishesList[wishIndex];
+
+            if (event) {
+                burstParticles(event.clientX || window.innerWidth / 2, event.clientY || window.innerHeight / 2, ['♥️', '🍦', '🎄', '✨', '🫂'], 16);
+            }
+        }
+
+        /* =========================================================
+           INITIALIZE ON LOAD
+        ========================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeSnowCanvas();
+            createSnowflakes();
+            animateSnow();
+            updateTimers();
+            setInterval(updateTimers, 1000);
+        });
+    </script>
+</body>
+</html>
+```
